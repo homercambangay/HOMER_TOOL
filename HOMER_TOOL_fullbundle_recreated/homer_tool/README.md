@@ -1,0 +1,1 @@
+HOMER TOOL Codemagic-ready minimal project. Replace main.dart with full project before pushing.

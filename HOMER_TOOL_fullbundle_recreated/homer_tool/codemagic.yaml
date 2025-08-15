@@ -1,0 +1,43 @@
+workflows:
+  android-build:
+    name: Build APK (with Vosk models)
+    environment:
+      vars:
+        VOSK_EN_URL: https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+        VOSK_FIL_URL: https://example.com/vosk-model-tl-ph.zip # Replace with a valid Filipino model URL
+    scripts:
+      - name: Checkout
+        script: |
+          echo "Repository checked out"
+      - name: Download Vosk English model
+        script: |
+          mkdir -p assets/models/en
+          echo "Downloading English model from $VOSK_EN_URL ..."
+          curl -L -o /tmp/en_model.zip "$VOSK_EN_URL"
+          unzip -o /tmp/en_model.zip -d /tmp/
+          EN_DIR=$(ls /tmp | grep vosk-model-small-en | head -n1 || true)
+          if [ -d "/tmp/$EN_DIR" ]; then
+            mv /tmp/$EN_DIR/* assets/models/en/
+          fi
+      - name: Download Vosk Filipino model (replace VOSK_FIL_URL if placeholder)
+        script: |
+          mkdir -p assets/models/fil
+          if [ "$VOSK_FIL_URL" = "https://example.com/vosk-model-tl-ph.zip" ]; then
+            echo "FIL model URL is placeholder. Please set VOSK_FIL_URL in Codemagic UI/environment to a real URL."
+          else
+            echo "Downloading Filipino model from $VOSK_FIL_URL ..."
+            curl -L -o /tmp/fil_model.zip "$VOSK_FIL_URL"
+            unzip -o /tmp/fil_model.zip -d /tmp/
+            FIL_DIR=$(ls /tmp | grep -i vosk | head -n1 || true)
+            if [ -d "/tmp/$FIL_DIR" ]; then
+              mv /tmp/$FIL_DIR/* assets/models/fil/
+            fi
+          fi
+      - name: Install dependencies
+        script: |
+          flutter pub get
+      - name: Build APK
+        script: |
+          flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
